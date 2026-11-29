@@ -346,14 +346,11 @@ def _desenhar_cabecalho_empresa(pdf, comercio, fiscal, nome_loja, chave):
     pdf.set_text_color(207, 220, 235)
     pdf.cell(41, 4, "DOCUMENTO FISCAL", align="C")
 
-    chave_qr = _num(chave)
-    if len(chave_qr) != 44:
-        raise ValueError(
-            "A chave de acesso da NF-e deve conter exatamente 44 digitos "
-            "para gerar o QR Code."
-        )
+    # QR Code contendo somente o link oficial de consulta da NF-e.
+    # A chave de acesso continua impressa no campo próprio do DANFE.
+    url_qrcode = "https://www.nfe.fazenda.gov.br/portal/consulta.aspx"
 
-    qr_img = qrcode.make(chave_qr)
+    qr_img = qrcode.make(url_qrcode)
     arquivo_qr = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
     caminho_qr = arquivo_qr.name
     arquivo_qr.close()
@@ -435,8 +432,8 @@ def gerar_danfe_nfe(dados, chave, protocolo, caminho_saida):
     emitente, destinatario, identificacao fiscal, chave de acesso,
     protocolo, produtos, quantidades, unidades, valores, total e contatos.
 
-    O QR Code gerado contem a chave de acesso de 44 digitos.
-    Ele nao substitui o QR Code oficial de consulta da SEFAZ.
+    O QR Code abre a pagina oficial de consulta da NF-e no portal da SEFAZ.
+    A chave de acesso continua impressa no campo proprio do DANFE.
     Esta funcao nao altera o XML autorizado nem transmite novamente a NF-e.
     """
     comercio = dados["comercio"]
