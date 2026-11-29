@@ -346,11 +346,23 @@ def _desenhar_cabecalho_empresa(pdf, comercio, fiscal, nome_loja, chave):
     pdf.set_text_color(207, 220, 235)
     pdf.cell(41, 4, "DOCUMENTO FISCAL", align="C")
 
-    # QR Code contendo somente o link oficial de consulta da NF-e.
-    # A chave de acesso continua impressa no campo próprio do DANFE.
-   url_qrcode = (
-    "https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx"
-    f"?nfe={chave_qr}&tipoConsulta=resumo&tipoConteudo=7PhJ+gAVw2g%3D"
+    # QR Code com o endereço oficial de consulta e a chave da NF-e.
+    # O portal recebe a chave pela URL, evitando a digitacao manual.
+    # O portal pode solicitar CAPTCHA por medida de seguranca.
+    chave_qr = _num(chave)
+
+    if len(chave_qr) != 44:
+        raise ValueError(
+            "Nao foi possivel gerar o QR Code: a chave de acesso da NF-e "
+            "deve conter exatamente 44 digitos."
+        )
+
+    url_qrcode = (
+        "https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx"
+        "?AspxAutoDetectCookieSupport=1"
+        f"&nfe={chave_qr}"
+        "&tipoConsulta=resumo"
+        "&tipoConteudo=7PhJ+gAVw2g%3D"
     )
 
     qr_img = qrcode.make(url_qrcode)
@@ -435,8 +447,8 @@ def gerar_danfe_nfe(dados, chave, protocolo, caminho_saida):
     emitente, destinatario, identificacao fiscal, chave de acesso,
     protocolo, produtos, quantidades, unidades, valores, total e contatos.
 
-    O QR Code abre a pagina oficial de consulta da NF-e no portal da SEFAZ.
-    A chave de acesso continua impressa no campo proprio do DANFE.
+    O QR Code abre a consulta oficial da NF-e com a chave de acesso
+    de 44 digitos preenchida na URL. O portal pode solicitar CAPTCHA.
     Esta funcao nao altera o XML autorizado nem transmite novamente a NF-e.
     """
     comercio = dados["comercio"]
