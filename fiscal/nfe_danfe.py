@@ -348,7 +348,10 @@ def _desenhar_cabecalho_empresa(pdf, comercio, fiscal, nome_loja, chave):
 
     # QR Code contendo somente o link oficial de consulta da NF-e.
     # A chave de acesso continua impressa no campo próprio do DANFE.
-    url_qrcode = "https://www.nfe.fazenda.gov.br/portal/consulta.aspx"
+   url_qrcode = (
+    "https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx"
+    f"?nfe={chave_qr}&tipoConsulta=resumo&tipoConteudo=7PhJ+gAVw2g%3D"
+    )
 
     qr_img = qrcode.make(url_qrcode)
     arquivo_qr = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
